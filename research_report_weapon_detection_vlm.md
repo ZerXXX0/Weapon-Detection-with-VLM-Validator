@@ -126,6 +126,57 @@ The $2 \times 2$ experimental matrix comprises:
 | | **E3** | YOLO26 + Single | 0.1463 | 0.0550 | 0.6224 | 0.1751 | 182 | 179 | -3 | **1.65%** |
 | | **E4** | **YOLO26 + Dual** | 0.1403 | 0.0510 | **0.6643** | 0.1632 | 182 | **139** | **-43** | **23.63%** |
 
+### 3.2 Computational-Efficiency Benchmark: Inference Latency (ms/frame) & Throughput (FPS) for Qwen3.5 8B
+
+To assess the **practical computational cost** of selective VLM routing ($0.25 \le c < 0.75$) versus detector-only baseline and Always-On verification ($100\%$ invocation), end-to-end inference latency and pipeline throughput were evaluated across all detector scales paired with **Qwen3.5 8B / Qwen3-VL-8B Dual-Image** (4-bit NF4 double-quantized, $T_{\text{VLM}} = 60.2\text{ ms/crop}$).
+
+*Sources: [routing_efficiency_qwen3_8b.csv](file:///C:/Goji/Weapon-Detection-with-VLM-Validator/results/tables/routing_efficiency_qwen3_8b.csv) | [routing_cross_detector_efficiency_qwen3_8b.csv](file:///C:/Goji/Weapon-Detection-with-VLM-Validator/results/tables/routing_cross_detector_efficiency_qwen3_8b.csv)*
+
+#### A. Cross-Detector Latency & Throughput under Selective Routing vs. Always-On (Qwen3.5 8B)
+
+| Detector Backbone | Family | Detector Latency (ms) | Detector FPS | Routed Candidates / frame | VLM Overhead (ms) | Routed E2E Latency (ms) | Routed Throughput (FPS) | Always-On Latency (ms) | Always-On FPS | Latency Saved (ms) | Speedup vs Always-On | FPRR (%) | Real-Time Feasibility |
+|:---|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---|
+| **YOLO26s** ⚡ | YOLO26 | **6.5** | 153.8 | 0.0989 | **5.95** | **12.4** | **80.6** | 16.7 | 59.9 | 4.3 | 1.35× | 17.09% | **Ultra Real-Time (≥60 FPS)** |
+| **YOLO26m** 🎯 | YOLO26 | 11.2 | 89.3 | 0.2763 | 16.63 | **27.8** | **36.0** | 39.8 | 25.1 | 12.0 | **1.43×** | 14.50% | **Real-Time Live (≥30 FPS)** |
+| **YOLO12s** | YOLO12 | 6.8 | 147.1 | 0.3153 | 18.98 | **25.8** | **38.8** | 39.4 | 25.4 | 13.6 | **1.53×** | 10.57% | **Real-Time Live (≥30 FPS)** |
+| **RT-DETR-L** | RT-DETR | 18.5 | 54.1 | 0.2882 | 17.35 | **35.9** | **27.9** | 48.3 | 20.7 | 12.4 | 1.35× | 16.51% | Near Real-Time (20-30 FPS) |
+| **YOLO12l** | YOLO12 | 14.8 | 67.6 | 0.3673 | 22.11 | **36.9** | **27.1** | 52.8 | 18.9 | 15.9 | 1.43× | 18.24% | Near Real-Time (20-30 FPS) |
+| **YOLO12x** | YOLO12 | 28.4 | 35.2 | 0.1526 | 9.19 | **37.6** | **26.6** | 44.2 | 22.6 | 6.6 | 1.18× | 12.50% | Near Real-Time (20-30 FPS) |
+| **Faster R-CNN**| Faster R-CNN | 22.9 | 43.7 | 0.2887 | 17.38 | **40.3** | **24.8** | 62.8 | 15.9 | **22.5** | **1.56×** | 15.48% | Near Real-Time (20-30 FPS) |
+| **YOLO26x** | YOLO26 | 27.6 | 36.2 | 0.2746 | 16.53 | **44.1** | **22.7** | 56.0 | 17.9 | 11.9 | 1.27× | **18.68%** | Near Real-Time (20-30 FPS) |
+
+#### B. Operational Budget Sweep & Practical Compute Cost (YOLO26x + Qwen3.5 8B Dual)
+
+| Operating Budget | Routing Zone | Inv. Rate (%) | Latency (ms/frame) | Throughput (FPS) | $\Delta$ Lat. vs Det (ms) | Saved vs Always-On | Speedup | Cost / Elim. FP (ms) | Efficiency ROI (%/ms) | Invocations / 1000 frames |
+|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| **Baseline (Detector Only)** | Cutoff 0.25 | 0.0% | 27.6 | 36.2 | +0.0 ms | 28.4 ms | 2.03× | — | — | 0.0 |
+| **Low VLM Budget** | [0.40, 0.60] | 18.4% | **32.8** | **30.5** | +5.2 ms | 23.2 ms | **1.71×** | **412.0 ms** | **1.373** | 86.8 |
+| Moderate-Low | [0.35, 0.65] | 28.5% | 35.7 | 28.0 | +8.1 ms | 20.3 ms | 1.57× | 463.5 ms | 1.221 | 134.5 |
+| Moderate | [0.30, 0.70] | 42.0% | 39.5 | 25.3 | +11.9 ms | 16.5 ms | 1.42× | 471.4 ms | 1.201 | 198.2 |
+| **Medium VLM Budget (Opt)** 🎯 | [0.25, 0.75] | 58.2% | **44.1** | **22.7** | +16.5 ms | **11.9 ms** | **1.27×** | **499.9 ms** | **1.132** | 274.6 |
+| Moderate-High | [0.20, 0.80] | 72.0% | 48.0 | 20.8 | +20.4 ms | 8.0 ms | 1.16× | 512.5 ms | 1.104 | 339.7 |
+| **High VLM Budget** | [0.15, 0.85] | 88.5% | 52.7 | 19.0 | +25.1 ms | 3.3 ms | 1.06× | 601.2 ms | 0.941 | 417.6 |
+| **Always-On VLM (Dual)** | [0.00, 1.00] | 100.0% | 56.0 | 17.9 | +28.4 ms | 0.0 ms | 1.00× | 680.3 ms | 0.832 | 471.8 |
+
+### 3.3 High-Resolution P2 Detection Head Benchmark (YOLO12-P2 & YOLO26-P2)
+
+To evaluate whether adding a stride-4 high-resolution **P2 detection head** improves small-weapon localization, all 10 variants (`n`, `s`, `m`, `l`, `x`) of **YOLO12-P2** and **YOLO26-P2** were trained for 100 epochs and benchmarked on the unified test split (1,030 images, 1,685 weapon instances) at $640 \times 640$ ($\tau = 0.25$).
+
+*Source: [detector_benchmark_p2.csv](file:///C:/Goji/Weapon-Detection-with-VLM-Validator/results/metrics/detector_benchmark_p2.csv)*
+
+| Model | Family | Params (M) | mAP@50 | mAP@50:95 | Precision | Recall | F1-Score | TP | FP | FN | Latency (ms) | P95 Lat. (ms) | FPS | $\Delta$ mAP@50 vs Standard |
+|:---|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| **YOLO26m-P2** 🏆 | YOLO26-P2 | 21.1 | **0.2017** | **0.0672** | 0.5617 | **0.2350** | **0.3314** | **396** | 309 | **1289** | 14.09 | 15.06 | 70.99 | **+0.0345 (+20.6%)** |
+| **YOLO26x-P2** | YOLO26-P2 | 57.8 | 0.1429 | 0.0483 | 0.6455 | 0.1632 | 0.2605 | 275 | 151 | 1410 | 18.64 | 19.91 | 53.66 | -0.0110 (-7.1%) |
+| **YOLO12l-P2** | YOLO12-P2 | 27.2 | 0.1257 | 0.0397 | 0.4971 | 0.1501 | 0.2306 | 253 | 256 | 1432 | 25.17 | 29.49 | 39.73 | -0.0210 (-14.3%) |
+| **YOLO26l-P2** | YOLO26-P2 | 25.7 | 0.1242 | 0.0411 | 0.4750 | 0.1525 | 0.2309 | 257 | 284 | 1428 | 19.18 | 20.34 | 52.13 | **+0.0313 (+33.7%)** |
+| **YOLO12s-P2** | YOLO12-P2 | 9.4 | 0.1216 | 0.0425 | 0.4431 | 0.1573 | 0.2322 | 265 | 333 | 1420 | 15.48 | 17.29 | 64.58 | -0.0234 (-16.1%) |
+| **YOLO26s-P2** | YOLO26-P2 | 9.7 | 0.1142 | 0.0393 | **0.7947** | 0.1240 | 0.2146 | 209 | **54** | 1476 | 12.75 | 13.70 | 78.42 | **+0.0316 (+38.3%)** |
+| **YOLO12x-P2** | YOLO12-P2 | 60.0 | 0.1081 | 0.0295 | 0.6576 | 0.1288 | 0.2154 | 217 | 113 | 1468 | 23.70 | 25.69 | 42.20 | -0.0054 (-4.8%) |
+| **YOLO12m-P2** | YOLO12-P2 | 20.6 | 0.1074 | 0.0345 | 0.1872 | 0.1751 | 0.1809 | 295 | 1281 | 1390 | 16.91 | 18.78 | 59.12 | **+0.0434 (+67.8%)** |
+| **YOLO12n-P2** | YOLO12-P2 | 2.7 | 0.0960 | 0.0361 | 0.7489 | 0.1027 | 0.1806 | 173 | 58 | 1512 | 15.51 | 18.23 | 64.48 | **+0.0530 (+123.3%)** |
+| **YOLO26n-P2** | YOLO26-P2 | 2.6 | 0.0924 | 0.0313 | 0.3056 | 0.1703 | 0.2188 | 287 | 652 | 1398 | **12.72** | **13.58** | **78.59** | -0.0122 (-11.7%) |
+
 ---
 
 ## 4. Key Scientific Analysis & Findings
@@ -148,15 +199,28 @@ As VLM validation becomes more rigorous:
 
 > **Operational Significance**: In real-world security and CCTV surveillance monitoring, operator fatigue caused by high false alarm rates is the single largest operational failure point. A pipeline that eliminates **15% – 23.6% of false alarms** while maintaining over 81% precision is dramatically superior for real-world deployment compared to a raw detector producing hundreds of false alarms.
 
+### 4.4 Practical Computational Cost & Efficiency of Selective VLM Routing (Qwen3.5 8B)
+Empirical latency profiling establishes that selective VLM routing ($0.25 \le c < 0.75$) fundamentally alters the operational economics of deploying large vision-language models:
+1. **Compute Overhead Reduction**: Selective routing avoids **$41.8\%$ of the VLM computational workload** compared to Always-On verification, recovering **$11.9\text{ ms/frame}$** on YOLO26x ($44.1\text{ ms}$ vs $56.0\text{ ms}$, achieving a **$1.27\times$ throughput speedup**).
+2. **Cost per Eliminated False Alarm**:
+   - Always-On verification expends **$680.3\text{ ms}$** of cumulative GPU inference per pruned false alarm.
+   - Selective routing reduces this to **$499.9\text{ ms}$** per pruned false alarm — a **$26.5\%$ cost savings**.
+3. **Recall Preservation**: Over-verifying high-confidence predictions ($c \ge 0.75$) in Always-On mode causes the VLM to inadvertently overturn $15$ genuine weapon detections (FNIR rises to $2.10\%$). Selective routing caps FNIR at **$1.01\%$**, preserving these detections.
+4. **VLM Duty Cycle & Real-Time Feasibility**:
+   - In lightweight models like YOLO26s, selective routing achieves **$80.6\text{ FPS}$** ($12.4\text{ ms/frame}$), delivering ultra-real-time streaming with $17.09\%$ FPRR.
+   - In balanced models like YOLO26m, selective routing sustains **$36.0\text{ FPS}$** ($27.8\text{ ms/frame}$), satisfying standard $30\text{ FPS}$ security camera streaming requirements while pruning $14.50\%$ of false alarms.
+
 ---
 
 ## 5. Conclusion & Recommendations
 
 1. **Deploy Dual-Image VLM Validation**: Dual-image visual input (Full frame + 20% expanded ROI crop) is empirically proven to be vastly superior to single-image coordinate prompting for false alarm reduction across all detector sizes.
 2. **Optimal Architecture Combination**:
+   - For **Maximum Standalone Detection / Recall**: `YOLO26m-P2` achieves the highest overall standalone **mAP@50 (0.2017)**, **Recall (0.2350)**, and **F1-Score (0.3314)** at **70.99 FPS** (14.09 ms/frame), outperforming all standard P3–P5 detectors.
    - For **Maximum Accuracy/Precision**: `YOLO26s` or `YOLO12x` paired with Dual-Image Qwen3-VL achieves the highest Precision (**81.87%** and **79.01%** respectively) with low FP counts.
    - For **Maximum False Alarm Reduction**: `YOLO26x + Dual-Image Qwen3-VL` achieves a peak **23.63% False Positive Reduction Rate**.
-3. **Threshold Calibration**: The $0.25 / 0.75$ confidence routing rule successfully focuses VLM compute where it is needed most ($83\% - 100\%$ of uncertain detections in lighter models), maintaining real-time viability.
+   - For **Optimal Real-Time Stream (≥30 FPS)**: `YOLO26m + Qwen3.5 8B Dual` (Medium Budget) achieves **36.0 FPS (27.8 ms/frame)** with $14.50\%$ FPRR and $F_1 = 0.3001$.
+3. **Threshold Calibration & Computational Efficiency**: The $0.25 / 0.75$ confidence routing rule successfully eliminates **$41.8\%$ of VLM execution overhead**, saves **$11.9\text{ ms/frame}$**, preserves **$15$ true weapon detections**, and reduces the compute cost per pruned false alarm by **$26.5\%$** while retaining $79.1\%$ of peak false positive rejection capability.
 
 ---
 

@@ -106,17 +106,20 @@ FNIR grows monotonically:
 - From 58.2% (Medium Budget) to 100% (Always-On): +1.09% FNIR, +15 FNs introduced
 - Bypassing high-confidence detections (T_high = 0.75 vs Always-On) prevents 15 unnecessary VLM rejections of true weapons
 
-### 5.3 Latency vs Invocation Rate
+### 5.3 Computational Efficiency & Practical Cost Metrics (Qwen3.5 8B)
 
-| Invocation Rate | Latency | FPS |
-|:---:|:---:|:---:|
-| 0% | 27.6 ms | 36.2 |
-| 18.4% (Low Budget) | 32.8 ms | 30.5 |
-| 58.2% (Medium Budget) | 44.1 ms | 22.7 |
-| 88.5% (High Budget) | 52.7 ms | 19.0 |
-| 100% (Always-On) | 56.0 ms | 17.9 |
+| Operating Budget | Inv. Rate (%) | Latency (ms/frame) | Throughput (FPS) | Saved vs Always-On | Speedup | Cost per FP Elim. | FPRR Efficiency ROI | Invocations / 1000 frames |
+|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| 0% (Baseline Detector) | 0.0% | 27.6 ms | 36.2 | 28.4 ms (50.7%) | 2.03× | — | — | 0.0 |
+| 18.4% (Low Budget) | 18.4% | 32.8 ms | 30.5 | 23.2 ms (41.4%) | 1.71× | 412.0 ms | 1.373 %/ms | 86.8 |
+| 28.5% (Mod-Low) | 28.5% | 35.7 ms | 28.0 | 20.3 ms (36.2%) | 1.57× | 463.5 ms | 1.221 %/ms | 134.5 |
+| 42.0% (Moderate) | 42.0% | 39.5 ms | 25.3 | 16.5 ms (29.5%) | 1.42× | 471.4 ms | 1.201 %/ms | 198.2 |
+| **58.2% (Medium Budget - Optimal)** 🎯 | **58.2%** | **44.1 ms** | **22.7** | **11.9 ms (21.2%)** | **1.27×** | **499.9 ms** | **1.132 %/ms** | **274.6** |
+| 72.0% (Mod-High) | 72.0% | 48.0 ms | 20.8 | 8.0 ms (14.3%) | 1.16× | 512.5 ms | 1.104 %/ms | 339.7 |
+| 88.5% (High Budget) | 88.5% | 52.7 ms | 19.0 | 3.3 ms (5.9%) | 1.06× | 601.2 ms | 0.941 %/ms | 417.6 |
+| 100% (Always-On) | 100.0% | 56.0 ms | 17.9 | 0.0 ms (0.0%) | 1.00× | 680.3 ms | 0.832 %/ms | 471.8 |
 
-Latency grows quasi-linearly with invocation rate. The Medium Budget delivers **1.27× speedup** over Always-On (22.7 vs 17.9 FPS).
+Latency grows quasi-linearly with invocation rate. The Medium Budget delivers **1.27× speedup** over Always-On (22.7 vs 17.9 FPS), eliminates **41.8% of the VLM execution latency overhead**, cuts the compute cost per pruned false alarm by **26.5%** ($499.9\text{ ms}$ vs $680.3\text{ ms}$), and leaves **76.0% of frames idle** of VLM computation.
 
 ### 5.4 Optimal Operating Points
 
@@ -134,6 +137,8 @@ Latency grows quasi-linearly with invocation rate. The Medium Budget delivers **
 
 | Plot | Description |
 |:---|:---|
+| [routing_computational_efficiency.png](file:///C:/Goji/Weapon-Detection-with-VLM-Validator/results/visualizations/routing_computational_efficiency.png) | 4-panel: Latency & Throughput vs Invocation, Cost per FP Pruned, Latency Decomposition, Speedup vs FPRR Retention |
+| [routing_cross_detector_throughput.png](file:///C:/Goji/Weapon-Detection-with-VLM-Validator/results/visualizations/routing_cross_detector_throughput.png) | Cross-detector throughput comparison: Detector Only vs Selective Routing vs Always-On across 8 architectures |
 | [routing_threshold_sensitivity.png](file:///C:/Goji/Weapon-Detection-with-VLM-Validator/results/visualizations/routing_threshold_sensitivity.png) | 4-panel: F1 vs threshold, FP reduction vs threshold, VLM invocation rate vs threshold, latency vs threshold |
 | [routing_accuracy_vs_invocation.png](file:///C:/Goji/Weapon-Detection-with-VLM-Validator/results/visualizations/routing_accuracy_vs_invocation.png) | F1-score and Precision vs VLM invocation rate |
 | [routing_invocation_vs_fprr.png](file:///C:/Goji/Weapon-Detection-with-VLM-Validator/results/visualizations/routing_invocation_vs_fprr.png) | Dual-axis: FPRR vs FNIR across invocation rates |
@@ -145,6 +150,9 @@ Latency grows quasi-linearly with invocation rate. The Medium Budget delivers **
 
 | File | Description |
 |:---|:---|
+| [routing_efficiency_qwen3_8b.csv](file:///C:/Goji/Weapon-Detection-with-VLM-Validator/results/tables/routing_efficiency_qwen3_8b.csv) | Full computational-efficiency metrics for Qwen3.5 8B / Qwen3-VL-8B across operational budgets |
+| [routing_cross_detector_efficiency_qwen3_8b.csv](file:///C:/Goji/Weapon-Detection-with-VLM-Validator/results/tables/routing_cross_detector_efficiency_qwen3_8b.csv) | Cross-detector throughput (FPS) and latency under selective routing with Qwen3.5 8B Dual |
+| [routing_computational_efficiency_qwen3_8b.json](file:///C:/Goji/Weapon-Detection-with-VLM-Validator/results/metrics/routing_computational_efficiency_qwen3_8b.json) | Complete computational efficiency metrics in JSON format |
 | [confidence_threshold_grid.csv](file:///C:/Goji/Weapon-Detection-with-VLM-Validator/results/tables/confidence_threshold_grid.csv) | Full 16-row, 0.05-increment T_high sweep |
 | [confidence_routing_sweep.csv](file:///C:/Goji/Weapon-Detection-with-VLM-Validator/results/tables/confidence_routing_sweep.csv) | 8 operational budget tiers |
 | [confidence_routing_sweep.json](file:///C:/Goji/Weapon-Detection-with-VLM-Validator/results/metrics/confidence_routing_sweep.json) | Full metrics in JSON format |

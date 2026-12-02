@@ -1,0 +1,11 @@
+model,family,variant,precision,recall,map50,map50_95,map75,f1_score,params,weights_path
+yolo12n_p2,yolo12_p2,n,0.384,0.162,0.155,0.0548,0.022,0.2279,2695444,runs\detect\yolo12n_p2\weights\best.pt
+yolo12s_p2,yolo12_p2,s,0.3371,0.1696,0.1491,0.0498,0.0202,0.2257,9436436,runs\detect\yolo12s_p2\weights\best.pt
+yolo12m_p2,yolo12_p2,m,0.4418,0.1205,0.1254,0.0381,0.0139,0.1893,20634836,runs\detect\yolo12m_p2\weights\best.pt
+yolo12l_p2,yolo12_p2,l,0.4303,0.1579,0.1514,0.0482,0.0153,0.231,27154228,runs\detect\yolo12l_p2\weights\best.pt
+yolo12x_p2,yolo12_p2,x,0.351,0.1887,0.1803,0.0511,0.0099,0.2455,60033076,runs\detect\yolo12x_p2\weights\best.pt
+yolo26n_p2,yolo26_p2,n,0.3886,0.2012,0.1665,0.052,0.011,0.2651,2611208,runs\detect\yolo26n_p2\weights\best.pt
+yolo26s_p2,yolo26_p2,s,0.4862,0.1947,0.1859,0.059,0.0217,0.278,9714664,runs\detect\yolo26s_p2\weights\best.pt
+yolo26l_p2,yolo26_p2,l,0.4088,0.1674,0.1604,0.0491,0.0142,0.2375,25733992,runs\detect\yolo26l_p2\weights\best.pt
+yolo26x_p2,yolo26_p2,x,0.3979,0.2059,0.2028,0.0649,0.0203,0.2714,57813256,runs\detect\yolo26x_p2\weights\best.pt
+yolo26m_p2,yolo26_p2,m,0.5349,0.2237,0.2464,0.0811,0.031,0.3155,21062760,runs\detect\yolo26m_p2\weights\best.pt

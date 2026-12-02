@@ -1,0 +1,11 @@
+model,family,variant,parameters,checkpoint_mb,precision,recall,f1_score,map50,map75,map50_95,tp,fp,fn,latency_ms,p95_latency_ms,fps,peak_vram_mb,weights_path
+yolo12n_p2,YOLO12-P2,n,2695444,5.74,0.7489,0.1027,0.1806,0.096,0.0171,0.0361,173,58,1512,15.51,18.23,64.48,98.66,runs/detect\yolo12n_p2\weights\best.pt
+yolo12s_p2,YOLO12-P2,s,9436436,18.63,0.4431,0.1573,0.2322,0.1216,0.0216,0.0425,265,333,1420,15.48,17.29,64.58,160.04,runs/detect\yolo12s_p2\weights\best.pt
+yolo12m_p2,YOLO12-P2,m,20634836,40.05,0.1872,0.1751,0.1809,0.1074,0.0173,0.0345,295,1281,1390,16.91,18.78,59.12,315.57,runs/detect\yolo12m_p2\weights\best.pt
+yolo12l_p2,YOLO12-P2,l,27154228,52.76,0.4971,0.1501,0.2306,0.1257,0.0125,0.0397,253,256,1432,25.17,29.49,39.73,433.43,runs/detect\yolo12l_p2\weights\best.pt
+yolo12x_p2,YOLO12-P2,x,60033076,115.58,0.6576,0.1288,0.2154,0.1081,0.0045,0.0295,217,113,1468,23.7,25.69,42.2,621.27,runs/detect\yolo12x_p2\weights\best.pt
+yolo26n_p2,YOLO26-P2,n,2611208,5.59,0.3056,0.1703,0.2188,0.0924,0.0072,0.0313,287,652,1398,12.72,13.58,78.59,426.36,runs/detect\yolo26n_p2\weights\best.pt
+yolo26s_p2,YOLO26-P2,s,9714664,19.17,0.7947,0.124,0.2146,0.1142,0.0177,0.0393,209,54,1476,12.75,13.7,78.42,497.71,runs/detect\yolo26s_p2\weights\best.pt
+yolo26m_p2,YOLO26-P2,m,21062760,40.86,0.5617,0.235,0.3314,0.2017,0.0289,0.0672,396,309,1289,14.09,15.06,70.99,414.56,runs/detect\yolo26m_p2\weights\best.pt
+yolo26l_p2,YOLO26-P2,l,25733992,49.95,0.475,0.1525,0.2309,0.1242,0.0165,0.0411,257,284,1428,19.18,20.34,52.13,410.17,runs/detect\yolo26l_p2\weights\best.pt
+yolo26x_p2,YOLO26-P2,x,57813256,111.21,0.6455,0.1632,0.2605,0.1429,0.0208,0.0483,275,151,1410,18.64,19.91,53.66,676.68,runs/detect\yolo26x_p2\weights\best.pt

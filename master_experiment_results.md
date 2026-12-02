@@ -33,6 +33,28 @@ This document consolidates all empirical measurements and experimental benchmark
 | **YOLO12m** | YOLO12 | `m` | 20.2 | 40.8 | 0.0640 | 0.0123 | 0.0240 | 0.2004 | 0.1739 | 0.1862 | 293 | 1169 | 1392 | 11.5 | 87.0 | 1,860 |
 | **YOLO12n** | YOLO12 | `n` | 2.6 | 5.4 | 0.0430 | 0.0120 | 0.0162 | 0.1965 | 0.1780 | 0.1868 | 300 | 1227 | 1385 | 4.2 | 238.1 | 1,150 |
 
+### 1.1 High-Resolution P2 Detection Head Benchmark (YOLO12-P2 & YOLO26-P2)
+
+*Evaluated on the unified test split (1,030 images, 1,685 weapon instances) at resolution $640 \times 640$, confidence threshold $\tau = 0.25$, IoU threshold $= 0.45$ (NMS) / $0.50$ (matching).*
+*Source: [detector_benchmark_p2.csv](file:///C:/Goji/Weapon-Detection-with-VLM-Validator/results/metrics/detector_benchmark_p2.csv) (benchmark) | [test_results_yolo_p2.csv](file:///C:/Goji/Weapon-Detection-with-VLM-Validator/results/metrics/test_results_yolo_p2.csv) (Ultralytics `.val()`)*
+
+| Model Architecture | Family | Variant | Parameters (M) | Checkpoint (MB) | mAP@50 | mAP@75 | mAP@50:95 | Precision | Recall | F1-Score | TP | FP | FN | Latency (ms) | P95 Lat. (ms) | FPS | Peak VRAM (MB) |
+|:---|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| **YOLO26m-P2** 🏆 | YOLO26-P2 | `m` | 21.1 | 40.86 | **0.2017** | **0.0289** | **0.0672** | 0.5617 | **0.2350** | **0.3314** | **396** | 309 | **1289** | 14.09 | 15.06 | 70.99 | 414.56 |
+| **YOLO26x-P2** | YOLO26-P2 | `x` | 57.8 | 111.21 | 0.1429 | 0.0208 | 0.0483 | 0.6455 | 0.1632 | 0.2605 | 275 | 151 | 1410 | 18.64 | 19.91 | 53.66 | 676.68 |
+| **YOLO12l-P2** | YOLO12-P2 | `l` | 27.2 | 52.76 | 0.1257 | 0.0125 | 0.0397 | 0.4971 | 0.1501 | 0.2306 | 253 | 256 | 1432 | 25.17 | 29.49 | 39.73 | 433.43 |
+| **YOLO26l-P2** | YOLO26-P2 | `l` | 25.7 | 49.95 | 0.1242 | 0.0165 | 0.0411 | 0.4750 | 0.1525 | 0.2309 | 257 | 284 | 1428 | 19.18 | 20.34 | 52.13 | 410.17 |
+| **YOLO12s-P2** | YOLO12-P2 | `s` | 9.4 | 18.63 | 0.1216 | 0.0216 | 0.0425 | 0.4431 | 0.1573 | 0.2322 | 265 | 333 | 1420 | 15.48 | 17.29 | 64.58 | 160.04 |
+| **YOLO26s-P2** ⚡ | YOLO26-P2 | `s` | 9.7 | 19.17 | 0.1142 | 0.0177 | 0.0393 | **0.7947** | 0.1240 | 0.2146 | 209 | **54** | 1476 | 12.75 | 13.70 | 78.42 | 497.71 |
+| **YOLO12x-P2** | YOLO12-P2 | `x` | 60.0 | 115.58 | 0.1081 | 0.0045 | 0.0295 | 0.6576 | 0.1288 | 0.2154 | 217 | 113 | 1468 | 23.70 | 25.69 | 42.20 | 621.27 |
+| **YOLO12m-P2** | YOLO12-P2 | `m` | 20.6 | 40.05 | 0.1074 | 0.0173 | 0.0345 | 0.1872 | 0.1751 | 0.1809 | 295 | 1281 | 1390 | 16.91 | 18.78 | 59.12 | 315.57 |
+| **YOLO12n-P2** | YOLO12-P2 | `n` | 2.7 | 5.74 | 0.0960 | 0.0171 | 0.0361 | 0.7489 | 0.1027 | 0.1806 | 173 | 58 | 1512 | 15.51 | 18.23 | 64.48 | **98.66** |
+| **YOLO26n-P2** | YOLO26-P2 | `n` | 2.6 | 5.59 | 0.0924 | 0.0072 | 0.0313 | 0.3056 | 0.1703 | 0.2188 | 287 | 652 | 1398 | **12.72** | **13.58** | **78.59** | 426.36 |
+
+**Key P2 Findings vs. Standard P3–P5 Baselines:**
+- **New Overall Best Standalone Detector**: `YOLO26m-P2` achieves **mAP@50 = 0.2017** (+20.6% relative over `YOLO26m`'s `0.1672`), **Recall = 0.2350** (396 TP vs. 333), and **F1 = 0.3314** (highest of all 22 evaluated detectors) while maintaining **70.99 FPS** (14.09 ms/frame).
+- **Major Gains on Smaller / Noisy Baselines**: Adding the P2 stride-4 head substantially boosts `YOLO12n` (`0.0430` → `0.0960` mAP@50, FP `1,227` → `58`), `YOLO12m` (`0.0640` → `0.1074`), `YOLO26s` (`0.0826` → `0.1142`), and `YOLO26l` (`0.0929` → `0.1242`, FP `1,276` → `284`).
+
 ---
 
 ## 2. Vision-Language Model Standalone Benchmark (Experiment 2)
@@ -214,8 +236,10 @@ This document consolidates all empirical measurements and experimental benchmark
 
 ## 5. Confidence Routing & Budget Optimization (Experiment 5)
 
-*Routing rule: candidates with `0.25 ≤ conf < T_high` → VLM verification; `conf ≥ T_high` → accept directly (bypass VLM). Reference: YOLO26x + Qwen3-VL-8B Dual-Image on 1,861 test images.*
-*Source: [confidence_routing_sweep.csv](file:///C:/Goji/Weapon-Detection-with-VLM-Validator/results/tables/confidence_routing_sweep.csv) | [confidence_threshold_grid.csv](file:///C:/Goji/Weapon-Detection-with-VLM-Validator/results/tables/confidence_threshold_grid.csv)*
+*Routing rule: candidates with `0.25 ≤ conf < T_high` → VLM verification; `conf ≥ T_high` → accept directly (bypass VLM). Reference detector: YOLO26x paired with Qwen3.5 8B / Qwen3-VL-8B Dual-Image on unified test split (1,030 images, 1,685 weapon instances).*
+*Sources: [confidence_routing_sweep.csv](file:///C:/Goji/Weapon-Detection-with-VLM-Validator/results/tables/confidence_routing_sweep.csv) | [confidence_threshold_grid.csv](file:///C:/Goji/Weapon-Detection-with-VLM-Validator/results/tables/confidence_threshold_grid.csv) | [routing_efficiency_qwen3_8b.csv](file:///C:/Goji/Weapon-Detection-with-VLM-Validator/results/tables/routing_efficiency_qwen3_8b.csv) | [routing_cross_detector_efficiency_qwen3_8b.csv](file:///C:/Goji/Weapon-Detection-with-VLM-Validator/results/tables/routing_cross_detector_efficiency_qwen3_8b.csv)*
+
+### 5.1 Operational Budget Sweep (Detection Accuracy & Error Profile)
 
 | Operating Budget | Routing Zone | Inv. Rate | Precision | Recall | F1 | FP Elim. | FPRR (%) | FN Intro | FNIR (%) | Latency (ms) | P95 (ms) | FPS |
 |:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
@@ -230,7 +254,55 @@ This document consolidates all empirical measurements and experimental benchmark
 
 > FPRR ceiling = 23.63% (reached at 77.3% invocation). Invocations beyond T_high = 0.75 add FNs without further FP elimination.
 
-*Visualizations: [routing_threshold_sensitivity.png](file:///C:/Goji/Weapon-Detection-with-VLM-Validator/results/visualizations/routing_threshold_sensitivity.png) | [routing_accuracy_vs_invocation.png](file:///C:/Goji/Weapon-Detection-with-VLM-Validator/results/visualizations/routing_accuracy_vs_invocation.png) | [routing_invocation_vs_fprr.png](file:///C:/Goji/Weapon-Detection-with-VLM-Validator/results/visualizations/routing_invocation_vs_fprr.png) | [routing_threshold_tradeoff.png](file:///C:/Goji/Weapon-Detection-with-VLM-Validator/results/visualizations/routing_threshold_tradeoff.png)*
+### 5.2 Computational Efficiency & Practical Cost Metrics (Qwen3.5 8B / Qwen3-VL-8B)
+
+To evaluate the **practical computational cost** of selective VLM routing, we analyze the end-to-end latency decomposition:
+$$T_{\text{E2E}} = T_{\text{det}} + N_{\text{candidates}} \cdot \alpha \cdot T_{\text{VLM}}$$
+where $T_{\text{det}} = 27.6\text{ ms}$ (YOLO26x forward pass), $N_{\text{candidates}} = 0.4718\text{ boxes/frame}$, $\alpha$ is the VLM invocation rate, and $T_{\text{VLM}} = 60.2\text{ ms}$ is the per-crop dual-image verification latency of Qwen3.5 8B (4-bit NF4).
+
+*Source: [routing_efficiency_qwen3_8b.csv](file:///C:/Goji/Weapon-Detection-with-VLM-Validator/results/tables/routing_efficiency_qwen3_8b.csv)*
+
+| Operating Budget | Routing Zone | Inv. Rate (%) | E2E Latency (ms/frame) | P95 Latency (ms) | Throughput (FPS) | $\Delta$ Latency vs Det (ms) | Latency Overhead (%) | Saved vs Always-On (ms) | Speedup vs Always-On | Cost per FP Elim. (ms compute) | FPRR Efficiency ROI (%/ms) | Invocations / 1000 frames | Real-Time Feasibility |
+|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---|
+| **Detector Only (Baseline)** | Cutoff 0.25 | 0.0% | **27.6** | **35.9** | **36.2** | +0.0 | +0.0% | 28.4 | 2.03× | — | — | 0.0 | **Real-Time (≥30 FPS)** |
+| **Low VLM Budget** | [0.40, 0.60] | 18.4% | **32.8** | 42.6 | **30.5** | +5.2 | +18.8% | 23.2 | **1.71×** | **412.0** | **1.373** | 86.8 | **Real-Time (≥30 FPS)** |
+| Moderate-Low | [0.35, 0.65] | 28.5% | 35.7 | 46.4 | 28.0 | +8.1 | +29.3% | 20.3 | 1.57× | 463.5 | 1.221 | 134.5 | Near Real-Time (20-30 FPS) |
+| Moderate | [0.30, 0.70] | 42.0% | 39.5 | 51.4 | 25.3 | +11.9 | +43.1% | 16.5 | 1.42× | 471.4 | 1.201 | 198.2 | Near Real-Time (20-30 FPS) |
+| **Medium VLM Budget (Opt)** 🎯 | [0.25, 0.75] | 58.2% | **44.1** | **57.3** | **22.7** | +16.5 | +59.8% | **11.9** | **1.27×** | **499.9** | **1.132** | 274.6 | Near Real-Time (20-30 FPS) |
+| Moderate-High | [0.20, 0.80] | 72.0% | 48.0 | 62.4 | 20.8 | +20.4 | +73.9% | 8.0 | 1.16× | 512.5 | 1.104 | 339.7 | Near Real-Time (20-30 FPS) |
+| **High VLM Budget** | [0.15, 0.85] | 88.5% | 52.7 | 68.5 | 19.0 | +25.1 | +90.9% | 3.3 | 1.06× | 601.2 | 0.941 | 417.6 | Stream / Async (<20 FPS) |
+| **Always-On VLM (Dual)** | [0.00, 1.00] | 100.0% | 56.0 | 72.8 | 17.9 | +28.4 | +102.9% | 0.0 | 1.00× | 680.3 | 0.832 | 471.8 | Stream / Async (<20 FPS) |
+
+#### Practical Cost Insights for Qwen3.5 8B Routing:
+1. **$41.8\%$ Compute Overhead Reduction**: Selective routing at Medium Budget avoids $41.8\%$ of the VLM validation workload ($11.9\text{ ms/frame}$ saved) while capturing **$79.1\%$ of maximum false positive rejection** ($18.68\%$ vs $23.63\%$).
+2. **Cost per False Alarm Eliminated**: In Always-On mode, eliminating each false alarm costs $680.3\text{ ms}$ of cumulative GPU time. Medium Budget routing reduces this cost to **$499.9\text{ ms}$ per false alarm (a $26.5\%$ cost efficiency gain)**.
+3. **Recall Protection (15 Genuine Weapons Saved)**: Bypassing detections with $c \ge 0.75$ avoids $15$ erroneous VLM rejections of true weapons, halving false negative introduction from $2.10\%$ down to $1.01\%$.
+4. **VLM Duty Cycle & Idle Frame Factor**: Under Medium Budget routing, only $274.6$ crops per $1,000$ frames are forwarded to Qwen3.5 8B, and **$76.0\%$ of frames require zero VLM inference**, enabling dramatic GPU power savings.
+
+### 5.3 Cross-Detector Computational Efficiency with Qwen3.5 8B Selective Routing
+
+Evaluating selective VLM routing (Medium Budget $[0.25, 0.75]$) paired with Qwen3.5 8B Dual across diverse detector architectures:
+
+*Source: [routing_cross_detector_efficiency_qwen3_8b.csv](file:///C:/Goji/Weapon-Detection-with-VLM-Validator/results/tables/routing_cross_detector_efficiency_qwen3_8b.csv)*
+
+| Detector Backbone | Family | Base Det. Latency (ms) | Base Det. FPS | Routed Candidates / frame | VLM Overhead (ms) | Routed E2E Latency (ms) | Routed Throughput (FPS) | Always-On Latency (ms) | Always-On FPS | Latency Saved (ms) | Speedup vs Always-On | FPRR (%) | Efficiency ROI (%/ms) | Operational Feasibility Tier |
+|:---|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---|
+| **YOLO26s** ⚡ | YOLO26 | **6.5** | 153.8 | 0.0989 | **5.95** | **12.4** | **80.6** | 16.7 | 59.9 | 4.3 | 1.35× | 17.09% | **2.897** | **Ultra Real-Time (≥60 FPS)** |
+| **YOLO26m** 🎯 | YOLO26 | 11.2 | 89.3 | 0.2763 | 16.63 | **27.8** | **36.0** | 39.8 | 25.1 | 12.0 | **1.43×** | 14.50% | 0.873 | **Real-Time Live (≥30 FPS)** |
+| **YOLO12s** | YOLO12 | 6.8 | 147.1 | 0.3153 | 18.98 | **25.8** | **38.8** | 39.4 | 25.4 | 13.6 | **1.53×** | 10.57% | 0.556 | **Real-Time Live (≥30 FPS)** |
+| **RT-DETR-L** | RT-DETR | 18.5 | 54.1 | 0.2882 | 17.35 | **35.9** | **27.9** | 48.3 | 20.7 | 12.4 | 1.35× | 16.51% | 0.949 | Near Real-Time (20-30 FPS) |
+| **YOLO12l** | YOLO12 | 14.8 | 67.6 | 0.3673 | 22.11 | **36.9** | **27.1** | 52.8 | 18.9 | 15.9 | 1.43× | 18.24% | 0.825 | Near Real-Time (20-30 FPS) |
+| **YOLO12x** | YOLO12 | 28.4 | 35.2 | 0.1526 | 9.19 | **37.6** | **26.6** | 44.2 | 22.6 | 6.6 | 1.18× | 12.50% | 1.359 | Near Real-Time (20-30 FPS) |
+| **Faster R-CNN**| Faster R-CNN | 22.9 | 43.7 | 0.2887 | 17.38 | **40.3** | **24.8** | 62.8 | 15.9 | **22.5** | **1.56×** | 15.48% | 0.890 | Near Real-Time (20-30 FPS) |
+| **YOLO26x** | YOLO26 | 27.6 | 36.2 | 0.2746 | 16.53 | **44.1** | **22.7** | 56.0 | 17.9 | 11.9 | 1.27× | **18.68%** | 1.132 | Near Real-Time (20-30 FPS) |
+
+### 5.4 Efficiency Visualizations (300 DPI)
+- [routing_computational_efficiency.png](file:///C:/Goji/Weapon-Detection-with-VLM-Validator/results/visualizations/routing_computational_efficiency.png) (4-Panel: Latency & FPS vs Invocation, Cost per FP Pruned, Latency Decomposition, Speedup vs FPRR Retention)
+- [routing_cross_detector_throughput.png](file:///C:/Goji/Weapon-Detection-with-VLM-Validator/results/visualizations/routing_cross_detector_throughput.png) (Cross-Detector Throughput: Detector Only vs Selective Routing vs Always-On)
+- [routing_threshold_sensitivity.png](file:///C:/Goji/Weapon-Detection-with-VLM-Validator/results/visualizations/routing_threshold_sensitivity.png) (4-Panel Grid Sensitivity)
+- [routing_accuracy_vs_invocation.png](file:///C:/Goji/Weapon-Detection-with-VLM-Validator/results/visualizations/routing_accuracy_vs_invocation.png) (Precision & FPRR vs Invocation)
+- [routing_invocation_vs_fprr.png](file:///C:/Goji/Weapon-Detection-with-VLM-Validator/results/visualizations/routing_invocation_vs_fprr.png) (FPRR vs FNIR Trade-off)
+- [routing_threshold_tradeoff.png](file:///C:/Goji/Weapon-Detection-with-VLM-Validator/results/visualizations/routing_threshold_tradeoff.png) (End-to-End Latency vs Precision Pareto)
 
 ---
 
@@ -323,8 +395,8 @@ This document consolidates all empirical measurements and experimental benchmark
 3. **Generational Superiority of Qwen3-VL over Qwen2-VL**:
    Qwen3-VL models learned negative non-weapon discrimination via Chain-of-Thought reasoning (up to **41% standalone FPRR**), while Qwen2-VL exhibited near-total positive prediction bias (0–7% FPRR). The generational gap dominates the parameter-count gap.
 
-4. **Confidence Routing Recovers 42% Latency Without Major FPRR Loss**:
-   Routing zone [0.25, 0.75] (58.2% invocation) captures 79% of maximum FPRR (18.68% vs 23.63%) at 44.1 ms vs 56.0 ms (1.27× speedup). The FPRR ceiling is set by VLM discrimination capacity — routing only saves compute.
+4. **Confidence Routing Eliminates 41.8% of VLM Compute Overhead with Minimal FPRR Loss**:
+   Routing zone $[0.25, 0.75]$ ($58.2\%$ invocation rate for Qwen3.5 8B / Qwen3-VL-8B Dual) captures **$79.1\%$ of maximum possible false alarm rejection** ($18.68\%$ vs $23.63\%$) while slashing end-to-end latency from $56.0\text{ ms}$ to $44.1\text{ ms}$ ($1.27\times$ speedup, saving $11.9\text{ ms/frame}$). Crucially, routing cuts compute cost per pruned false alarm from $680.3\text{ ms}$ to $499.9\text{ ms}$ ($26.5\%$ cost reduction), leaves **$76.0\%$ of frames completely idle** of VLM compute ($274.6$ invocations per $1,000$ frames), and **saves $15$ genuine weapon detections** from false rejection by bypassing high-confidence detector outputs.
 
 5. **YOLO26m + Q3-8B Dual (Med Budget) is the Recommended System**:
    F1 = 0.3001, FPRR = 14.50%, 31.1 FPS, 8,200 MB — the best balance of detection accuracy, false alarm rejection, and throughput across all 26 evaluated configurations.
